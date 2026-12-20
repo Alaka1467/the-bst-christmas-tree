@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The BST Christmas Tree</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+/* The Christmas Search Tree - styles */
+/* Layout, tree + characters, ornaments, controls, message card */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,serif;color:#fff;background:radial-gradient(ellipse at 50% 30%,#2b1d6b,#120c35 70%);overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:900px;margin:auto;padding:10px 10px 28px}
+h1{font-family:"Mountains of Christmas",Georgia,serif;text-align:center;font-weight:700;font-size:clamp(1.3rem,5vw,2.1rem);margin:6px 0 0;color:#ffe9a8;letter-spacing:.04em}
+.sub{text-align:center;opacity:.7;margin:2px 0 6px;font-size:.85rem;font-style:italic}
+.stage{position:relative}
+#tree{display:block;width:100%;max-width:620px;margin:0 auto;height:auto}
+.char{position:absolute;bottom:2%;width:clamp(64px,17vw,160px);pointer-events:none;animation:sway 3s ease-in-out infinite;transform-origin:50% 100%}
+.char.l{left:0}.char.r{right:0;animation-delay:1.5s}
+@keyframes sway{50%{transform:rotate(3deg)}}
+.char.cheer{animation:cheer .5s 3}
+.char.sad{animation:shake .4s 3}
+@keyframes cheer{50%{transform:translateY(-24px) scale(1.1)}}
+@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.bulb{animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.edge{fill:none;stroke:#d9a553;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 2px #ffd23a)}
+.tin{fill:none;stroke:#fbe3a6;stroke-width:1.6;stroke-linecap:round;opacity:.8}
+.node{transform-box:fill-box;transform-origin:center}
+.node .b{fill:#fff4dc;stroke:#c4202e;stroke-width:6.5;transition:.3s}
+.node text{fill:#4a1d12;font:700 25px Georgia,serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node .rb{fill:#d3202f}
+.node.on .b{fill:#ffe566;filter:drop-shadow(0 0 12px #ffd23a)}
+.node.found .b{fill:#7dffb0;filter:drop-shadow(0 0 14px #4dff9a)}
+.node.on,.node.found{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.gift{transform-box:fill-box;transform-origin:50% 100%}
+.gift.new{animation:drop .8s}
+@keyframes drop{0%{transform:translateY(-90px) scale(.3);opacity:0}70%{transform:translateY(4px) scale(1.1);opacity:1}100%{transform:none}}
+.gift.found{animation:hop .5s 4;filter:drop-shadow(0 0 10px #7dffb0)}
+@keyframes hop{50%{transform:translateY(-12px)}}
+#star{filter:drop-shadow(0 0 10px #ffd23a);transform-box:fill-box;transform-origin:center}#star.lit{fill:#fffbd0;animation:shine 1s 3;filter:drop-shadow(0 0 18px #fff6a8) drop-shadow(0 0 36px #ffd23a)}@keyframes shine{50%{transform:scale(1.6) rotate(18deg)}}
+.bar{background:rgba(34,18,58,.82);border:2px dashed rgba(240,210,140,.5);border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 6px 22px #0006}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:4px 0}
+input{padding:9px 11px;border:0;border-radius:10px;font:1rem Georgia,serif;min-width:0}
+#n{width:104px}#m{flex:1;min-width:150px}
+button{padding:9px 14px;border:0;border-radius:10px;background:#f2c14e;color:#3b1a05;font:700 .92rem Georgia,serif;cursor:pointer}
+button.s{background:#ffffff26;color:#fff;border:1px solid #ffffff40}
+#out{text-align:center;font-style:italic;min-height:1.4em;color:#ffe9a8;word-break:break-word;font-size:.95rem}
+#paper{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:5;padding:16px}
+#paper.show{display:flex}
+.node.on{animation:flip .8s}
+@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(0) scale(1.3)}100%{transform:scaleX(1)}}
+#visit{text-align:center;min-height:3.2em;margin:2px 0 8px}
+#visit b{display:block;font-size:2.1rem;line-height:1.1;color:#ffd23a;text-shadow:0 0 16px #ffd23a}
+#visit span{font-family:Caveat,cursive;font-size:1.5rem;color:#fff4dc}
+#paper div{position:relative;font-family:Caveat,Georgia,cursive;font-size:1.3rem;background:#fff6dc;color:#4a2b00;padding:24px;border-radius:4px;max-width:330px;width:100%;transform:rotate(-2deg);box-shadow:0 12px 40px #000;text-align:center;animation:pop .4s}
+#paper h2{margin:0 0 8px;color:#b3122a;font-weight:400}
+#paper p{font-size:1.1rem;margin:0 0 14px;white-space:pre-line}
+
+/* scenery behind everything */
+.scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* hand-drawn feel */
+.char *:not([stroke]){stroke:#2a1530;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.char .ck{stroke:none}
+button{border-radius:8px 13px 9px 12px}
+button:nth-child(odd){transform:rotate(-1deg)}
+button:nth-child(even){transform:rotate(1deg)}
+.node .b{fill:url(#gl)}
+.node .cap{fill:#d9a93a;stroke:#8a6414;stroke-width:1.2}
+.node .hl{fill:#fff;opacity:.8}
+#paper div::before{content:"";position:absolute;top:-13px;left:50%;width:96px;height:26px;background:rgba(243,210,122,.7);transform:translateX(-50%) rotate(3deg)}
+#paper h2{font-size:2rem;font-weight:700}
+#paper p{font-size:1.6rem}
+/* ornaments hang from the branches: hook + soft shadow */
+.node{filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.node .hk{fill:none;stroke:#d9a93a;stroke-width:2}
+.node .snow{fill:#fff;stroke:none}
+#visit{min-height:6em}#visit span{font-size:1.35rem;line-height:1.15;display:block}
+#paper div{max-width:380px}#paper p{font-size:1.45rem}
+.char{width:clamp(52px,12vw,110px)}
+.edge{stroke:#cfae4a;stroke-width:1.5;stroke-linecap:round;filter:none}
+.node{filter:none}.node .b,.node.on .b,.node.found .b{fill:#d62a2a;stroke:none;filter:none}
+.node .in{fill:#fff;transition:.3s}.node.on .in{fill:#ffe566}.node.found .in{fill:#7dffb0}
+.node.on{filter:drop-shadow(0 0 10px #ffd23a)}.node.found{filter:drop-shadow(0 0 12px #4dff9a)}
+.node text{fill:#1f1f2b;font:800 23px Arial,Helvetica,sans-serif}
+.node .cap{fill:#e3a92c;stroke:none}.node .hk{fill:none;stroke:#e3a92c;stroke-width:2}
+</style>
+</head>
+<body>
+<svg class="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="850" cy="105" r="86" fill="#fff6d6" opacity=".1"/><circle cx="850" cy="105" r="46" fill="#fff6d6"/><circle cx="866" cy="95" r="9" fill="#efe2b4"/><circle cx="838" cy="122" r="6" fill="#efe2b4"/>
+<g fill="#fff"><circle cx="90" cy="60" r="1.5"/><circle cx="210" cy="130" r="1"/><circle cx="330" cy="50" r="1.6"/><circle cx="450" cy="110" r="1"/><circle cx="560" cy="45" r="1.3"/><circle cx="660" cy="140" r="1"/><circle cx="740" cy="70" r="1.5"/><circle cx="950" cy="190" r="1.2"/><circle cx="40" cy="200" r="1.2"/><circle cx="150" cy="260" r="1"/><circle cx="620" cy="230" r="1"/></g>
+<path d="M0 450Q170 395 340 435T690 425T1000 410V600H0Z" fill="#241f63"/>
+<g fill="#15123f"><path d="M70 440l18-60 18 60z"/><path d="M110 438l14-46 14 46z"/><path d="M900 420l20-66 20 66z"/><path d="M945 418l14-48 14 48z"/><path d="M830 424l12-38 12 38z"/><path d="M250 432l12-36 12 36z"/></g>
+<path d="M0 510Q250 462 500 502T1000 486V600H0Z" fill="#dbe5ff"/></svg>
+<canvas id="snow"></canvas>
+<main>
+<h1>The Christmas Search Tree</h1>
+<p class="sub">Every number hides a message. Search for one to reveal it.</p>
+
+<div class="stage">
+  <svg class="char l" viewBox="0 0 120 200"><path d="M22 192c0-50 6-110 38-110s38 60 38 110z" fill="#c81d2c"/><rect x="22" y="130" width="76" height="12" fill="#222"/><rect x="52" y="128" width="16" height="16" rx="2" fill="#f2c14e"/><path d="M22 192h76v-10H22z" fill="#fff"/><path d="M58 82V192" stroke="#fff" stroke-width="7"/><circle cx="60" cy="58" r="22" fill="#f6c9a0"/><path d="M36 58c0 34 14 46 24 46s24-12 24-46c-8 10-14 10-24 10s-16 0-24-10z" fill="#fff"/><circle cx="52" cy="54" r="2.6" fill="#222"/><circle cx="68" cy="54" r="2.6" fill="#222"/><circle cx="60" cy="63" r="4" fill="#e88"/><circle class="ck" cx="46" cy="62" r="4.5" fill="#f08a8a" opacity=".65"/><circle class="ck" cx="74" cy="62" r="4.5" fill="#f08a8a" opacity=".65"/><path d="M36 48c0-26 14-38 30-38l18 36z" fill="#c81d2c"/><rect x="34" y="40" width="54" height="12" rx="6" fill="#fff"/><circle cx="86" cy="46" r="8" fill="#fff"/></svg>
+  <svg id="tree" viewBox="0 0 600 640"><defs><radialGradient id="gl" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#efd6a8"/></radialGradient></defs><g id="bg"></g><g id="fg"></g></svg>
+  <svg class="char r" viewBox="0 0 120 200"><path d="M24 60L96 140" stroke="#5a3a1a" stroke-width="5" stroke-linecap="round"/><path d="M96 70L116 40" stroke="#5a3a1a" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="152" r="40" fill="#fff"/><circle cx="60" cy="96" r="30" fill="#fff"/><circle cx="60" cy="52" r="23" fill="#fff"/><rect x="42" y="22" width="36" height="6" fill="#222"/><rect x="48" y="2" width="24" height="22" fill="#222"/><rect x="48" y="14" width="24" height="5" fill="#c81d2c"/><circle cx="52" cy="48" r="3" fill="#222"/><circle cx="68" cy="48" r="3" fill="#222"/><circle class="ck" cx="46" cy="58" r="4.5" fill="#f08a8a" opacity=".6"/><circle class="ck" cx="74" cy="58" r="4.5" fill="#f08a8a" opacity=".6"/><path d="M60 54l22 6-22 5z" fill="#f08a24"/><path d="M42 70q18 10 36 0v10q-18 8-36 0z" fill="#c81d2c"/><circle cx="60" cy="108" r="3.5" fill="#222"/><circle cx="60" cy="124" r="3.5" fill="#222"/><circle cx="60" cy="150" r="3.5" fill="#222"/></svg>
+</div>
+
+<div class="bar">
+  <div class="row">
+    <button class="s" data-t="pre">Preorder</button>
+    <button class="s" data-t="in">Inorder</button>
+    <button class="s" data-t="post">Postorder</button>
+  </div>
+  <div id="out"></div>
+  <div id="visit"></div>
+  <div class="row">
+    <input id="sn" type="number" placeholder="Number to search">
+    <button id="find">Search</button>
+  </div>
+  <div class="row">
+    <input id="n" type="number" placeholder="Number">
+    <input id="m" placeholder="Message">
+    <button id="add">Add ornament</button>
+    <button id="addg">Add gift</button>
+  </div>
+</div>
+</main>
+
+<div id="paper"><div><h2 id="pt"></h2><p id="pm"></p><button id="pc">Close</button></div></div>
+
+<script>
+/*
+ * The Christmas Search Tree
+ * Ornaments are nodes of a Binary Search Tree (BST).
+ * Traversals light them up in order; searching walks the BST path.
+ */
+
+/* ---------- State & BST helpers ---------- */
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let popGift=-1,root=null,gifts=[[7,"🌟"],[25,"🧣"]],busy=false;
+// insert key k (with message m) into the BST
+const ins=(n,k,m)=>!n?{k,m}:(k<n.k?n.l=ins(n.l,k,m):k>n.k?n.r=ins(n.r,k,m):0,n); // strict BST: left < node < right, equal keys are never inserted
+// iterative BST search: returns the node or undefined
+const get=k=>{let n=root;while(n){if(k==n.k)return n;n=k<n.k?n.l:n.r}};
+// the three depth-first traversals
+const pre=n=>n?[n.k,...pre(n.l),...pre(n.r)]:[];
+const ino=n=>n?[...ino(n.l),n.k,...ino(n.r)]:[];
+const post=n=>n?[...post(n.l),...post(n.r),n.k]:[];
+[[50,"May your Christmas shine bright with peace, love, and endless joy."],[30,"Wishing you cozy winter nights and a heart full of warmth."],[70,"May every twinkling light bring new hope and happiness your way."],[20,"Sending you gentle holiday magic and reasons to smile every day."],[40,"May laughter and kindness fill your home this Christmas season."],[60,"Here’s to sweet moments, warm hugs, and memories you’ll treasure forever."],[80,"Wishing you comfort, wonder, and a beautiful start to the new year."],[10,"A tiny ornament holding a big wish for your happiness and health."],[90,"May the magic of Christmas stay with you all through the year."]].forEach(([k,m])=>root=ins(root,k,m));
+
+/* ---- painted tree (drawn once) ---- */
+/* ---------- Painted tree (drawn once, seeded so it never changes) ---------- */
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const TIERS=[[340,528,206],[245,405,174],[150,292,134],[82,185,86]],hwOf=(y,HW)=>Math.min(HW,70+(y-157)*1.6);
+function tierPath(top,bot,w,sd){
+  const e=(x)=>(300+sd*x).toFixed(1);
+  return `M300 ${top}C${e(w*.3)} ${top+(bot-top)*.55} ${e(w*.85)} ${bot-22} ${e(w)} ${bot-6}Q${e(w*.8)} ${bot-26} ${e(w*.55)} ${bot-14}Q${e(w*.3)} ${bot-30} 300 ${bot-14}Z`;
+}
+function paintTree(){
+  let s='<rect x="278" y="500" width="44" height="100" fill="#8a5a2b"/><rect x="304" y="500" width="18" height="100" fill="#744820"/>';
+  TIERS.forEach(([top,bot,w])=>{
+    s+=`<path d="${tierPath(top,bot,w,1)}${tierPath(top,bot,w,-1)}" fill="#1b5e27" transform="translate(0 9)"/>`;
+    s+=`<path d="${tierPath(top,bot,w,1)}${tierPath(top,bot,w,-1)}" fill="#2e8f3e" stroke="#1b5e27" stroke-width="1.5" stroke-linejoin="round"/><path d="${tierPath(top,bot,w,1)}" fill="#237a30"/>`});
+  // snowy mound
+  s+='<ellipse cx="300" cy="606" rx="285" ry="22" fill="#f4f8ff"/><ellipse cx="300" cy="602" rx="175" ry="11" fill="#d3e0f2"/>';
+  // light garlands across the tree
+  [[258,98,24],[352,130,28],[452,170,30]].forEach(([y,w,sg],j)=>{const my=y+sg*2,m=8+j*2;
+    s+=`<path d="M${300-w} ${y}Q300 ${my} ${300+w} ${y}" fill="none" stroke="#d9b44a" stroke-width="1.4"/>`;
+    for(let i=1;i<m;i++){const t=i/m,x=(1-t)**2*(300-w)+2*t*(1-t)*300+t*t*(300+w),yy=(1-t)**2*y+2*t*(1-t)*my+t*t*y;
+      s+=`<ellipse class="bulb" cx="${x.toFixed(1)}" cy="${(yy+3).toFixed(1)}" rx="2.4" ry="3.6" fill="#ffe27a" style="animation-delay:${(j*.5+t*2).toFixed(2)}s"/>`}});
+  // candy canes and holly
+  const cane=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(.75)"><path d="M0 0v-24q0-13 10-13t10 13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 0v-24q0-13 10-13t10 13" fill="none" stroke="#d3202f" stroke-width="5" stroke-dasharray="4 4"/></g>`;
+  const holly=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="-7" rx="9" ry="4" fill="#2fa456" stroke="#0b4423" transform="rotate(-25 -7 0)"/><ellipse cx="7" rx="9" ry="4" fill="#2fa456" stroke="#0b4423" transform="rotate(25 7 0)"/><circle cx="-2" cy="2" r="3" fill="#d3202f"/><circle cx="3" cy="3" r="3" fill="#d3202f"/><circle cy="-2" r="3" fill="#d3202f"/></g>`;
+  s+=cane(250,176,-8)+holly(348,163)+holly(204,378)+cane(380,398,6)+cane(452,472,-6)+holly(180,468);
+  // ---- hand-hung decorations: red / gold / cream, classic tree trimmings ----
+  const AV=[[300,157],[200,247],[400,247],[150,337],[250,337],[350,337],[450,337],[100,427],[500,427]],f1=v=>v.toFixed(1),
+    tw=y=>Math.max(0,...TIERS.map(([t,b,w])=>y>t+8&&y<b-18?w*Math.pow((y-t)/(b-t),.85)*.88:0)),spots=[];
+  const pick=(r,ti)=>{const [t0,b0]=TIERS[ti];for(let n=0;n<120;n++){const y=t0+22+rnd()*(b0-t0-46),hw=tw(y);if(hw<12)continue;const x=300+(rnd()*2-1)*hw*.85;
+    if(AV.some(([a,b])=>Math.hypot(a-x,b-y)<44))continue;if(spots.some(([a,b,q])=>Math.hypot(a-x,b-y)<q+r+9))continue;spots.push([x,y,r]);return[x,y]}return null};
+  // icicles and snow on the tier edges
+  TIERS.forEach(([top,bot,w])=>[-1,1].forEach(sd=>{
+    [[.97,8,9],[.88,15,12],[.76,19,8],[.62,14,11]].forEach(([u,o,len])=>{const x=300+sd*w*u,y=bot-o+1;s+=`<path d="M${f1(x-2)} ${y}L${f1(x+2)} ${y}L${f1(x)} ${y+len}Z" fill="#e6f1ff" opacity=".92"/>`});
+    [.3,.55,.8].forEach(u=>{const y=top+(bot-top)*u,x=300+sd*tw(y)*1.05;s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${(7+rnd()*5).toFixed(1)}" ry="2.8" fill="#fff" opacity=".9" transform="rotate(${sd*(24+rnd()*10)|0} ${f1(x)} ${f1(y)})"/>`})}));
+  const bau=(x,y,r,c,band)=>`<g><line x1="${f1(x)}" y1="${f1(y-r-6)}" x2="${f1(x)}" y2="${f1(y-r)}" stroke="#c9a54a" stroke-width="1.1"/><rect x="${f1(x-2.5)}" y="${f1(y-r-3)}" width="5" height="4" rx="1" fill="#d9a93a"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}"/>${band?`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r)}" ry="${f1(r*.3)}" fill="none" stroke="#f4e3a0" stroke-width="1.3"/>`:''}<ellipse cx="${f1(x-r*.36)}" cy="${f1(y-r*.38)}" rx="${f1(r*.24)}" ry="${f1(r*.15)}" fill="#fff" opacity=".65" transform="rotate(-35 ${f1(x-r*.36)} ${f1(y-r*.38)})"/></g>`;
+  const bow=(x,y)=>`<g fill="#c3202b" stroke="#7d1119" stroke-width=".8" stroke-linejoin="round"><path d="M${f1(x)} ${f1(y+1)}l-4 11 4-3 4 3z"/><path d="M${f1(x)} ${f1(y)}C${f1(x-8)} ${f1(y-9)} ${f1(x-17)} ${f1(y-3)} ${f1(x-12)} ${f1(y+5)}Q${f1(x-6)} ${f1(y+6)} ${f1(x)} ${f1(y)}Z"/><path d="M${f1(x)} ${f1(y)}C${f1(x+8)} ${f1(y-9)} ${f1(x+17)} ${f1(y-3)} ${f1(x+12)} ${f1(y+5)}Q${f1(x+6)} ${f1(y+6)} ${f1(x)} ${f1(y)}Z"/><circle cx="${f1(x)}" cy="${f1(y)}" r="3"/></g>`;
+  const bell=(x,y)=>`<g><line x1="${f1(x)}" y1="${f1(y-12)}" x2="${f1(x)}" y2="${f1(y-6)}" stroke="#c9a54a"/><path d="M${f1(x-6)} ${f1(y+5)}Q${f1(x-7)} ${f1(y-6)} ${f1(x)} ${f1(y-6)}Q${f1(x+7)} ${f1(y-6)} ${f1(x+6)} ${f1(y+5)}Z" fill="#e0a82e" stroke="#a8761a" stroke-width="1"/><circle cx="${f1(x)}" cy="${f1(y+6)}" r="1.9" fill="#7a4d08"/><path d="M${f1(x-3)} ${f1(y-2)}v4" stroke="#fff3b0" stroke-width="1.2" stroke-linecap="round"/></g>`;
+  const cone=(x,y)=>`<g transform="translate(${f1(x)} ${f1(y)}) rotate(${(rnd()*20-10)|0})"><line y1="-14" y2="-8" stroke="#6b4a1e"/><ellipse rx="5.5" ry="9" fill="#7a4b24" stroke="#4d2c12" stroke-width=".9"/><path d="M-4 -3Q0 0 4 -3M-4.5 2Q0 5.5 4.5 2M-3 6.5Q0 9 3 6.5" fill="none" stroke="#4d2c12" stroke-width=".9"/></g>`;
+  const gin=(x,y)=>`<g stroke="#b8743a" stroke-linecap="round" fill="#b8743a"><line x1="${f1(x)}" y1="${f1(y-18)}" x2="${f1(x)}" y2="${f1(y-12)}" stroke="#c9a54a" stroke-width="1"/><path d="M${f1(x-9)} ${f1(y-1)}L${f1(x-3)} ${f1(y-4)}M${f1(x+9)} ${f1(y-1)}L${f1(x+3)} ${f1(y-4)}M${f1(x-3)} ${f1(y+6)}L${f1(x-5)} ${f1(y+13)}M${f1(x+3)} ${f1(y+6)}L${f1(x+5)} ${f1(y+13)}" stroke-width="4.2"/><circle cx="${f1(x)}" cy="${f1(y-8)}" r="4.6" stroke="none"/><rect x="${f1(x-5)}" y="${f1(y-5)}" width="10" height="12" rx="3" stroke="none"/><g fill="#fff" stroke="none"><circle cx="${f1(x-1.8)}" cy="${f1(y-9)}" r=".8"/><circle cx="${f1(x+1.8)}" cy="${f1(y-9)}" r=".8"/><circle cx="${f1(x)}" cy="${f1(y-1)}" r="1.1"/><circle cx="${f1(x)}" cy="${f1(y+3)}" r="1.1"/></g><path d="M${f1(x-3)} ${f1(y-4.5)}h6" stroke="#c3202b" stroke-width="1.6"/></g>`;
+  const flake=(x,y)=>`<g stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none"><line x1="${f1(x)}" y1="${f1(y-9)}" x2="${f1(x)}" y2="${f1(y+9)}"/><line x1="${f1(x-7.8)}" y1="${f1(y-4.5)}" x2="${f1(x+7.8)}" y2="${f1(y+4.5)}"/><line x1="${f1(x-7.8)}" y1="${f1(y+4.5)}" x2="${f1(x+7.8)}" y2="${f1(y-4.5)}"/></g>`;
+  const gst=(x,y)=>{let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.4:8;p+=`${f1(x+r*Math.cos(a))},${f1(y+r*Math.sin(a))} `}return `<polygon points="${p}" fill="#f4c542" stroke="#c99a1e" stroke-width=".8" stroke-linejoin="round"/>`};
+  const BC=['#c8242f','#e3b341','#f3e6c4'];
+  // every tier gets the same set: 3 baubles, a bow, a bell, a gingerbread man, a snowflake and a star
+  TIERS.forEach((_,ti)=>{
+    for(let i=0;i<3;i++){const r=5.5+rnd()*2.5,p=pick(r+3,ti);if(p)s+=bau(p[0],p[1],r,BC[(i+ti)%3],(i+ti)%2==0)}
+    [[bow,10],[bell,9],[gin,14],[flake,9],[gst,8]].forEach(([fn,r])=>{const p=pick(r,ti);if(p)s+=fn(p[0],p[1])})});
+  // tree skirt with a red bow at the foot
+  s+='<ellipse cx="300" cy="594" rx="132" ry="14" fill="#b5202c"/><ellipse cx="300" cy="594" rx="132" ry="14" fill="none" stroke="#f4e9d0" stroke-width="3"/><path d="M190 596q110 18 220 0" fill="none" stroke="#7d1119" stroke-width="1.2" opacity=".5"/>';
+  let st='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?15:35;st+=`${300+r*Math.cos(a)},${58+r*Math.sin(a)} `}
+  s+=`<polygon id="star" points="${st}" fill="#f4b82e" stroke="#f4b82e" stroke-width="3" stroke-linejoin="round"/>`;
+  $('bg').innerHTML=s;
+}
+
+/* ---------- Dynamic part: BST layout (x = inorder rank, y = depth) + gifts ---------- */
+// slightly uneven, hand-drawn circle (closed smooth curve through jittered points)
+function blob(cx,cy,r,s){
+  const n=10,p=[];
+  for(let i=0;i<n;i++){const a=i/n*6.2832,w=1+Math.sin(s*12.9+i*2.3)*.055;p.push([cx+Math.cos(a)*r*w,cy+Math.sin(a)*r*w])}
+  const m=(a,b)=>((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2).toFixed(1);
+  let d='M'+m(p[n-1],p[0]);
+  for(let i=0;i<n;i++)d+='Q'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1)+' '+m(p[i],p[(i+1)%n]);
+  return d+'Z';
+}
+function render(){
+  const order=ino(root),N=order.length,pos={};
+  (function w(n,d){if(!n)return;w(n.l,d+1);pos[n.k]={d,i:order.indexOf(n.k)};w(n.r,d+1)})(root,0);
+  const md=Math.max(...Object.values(pos).map(p=>p.d)),step=Math.min(91,270/Math.max(md,1)),R=27,ymax=157+md*step,HW=hwOf(ymax,200);
+  const P=k=>{const p=pos[k],y=157+p.d*step,hw=Math.min(HW,hwOf(y,200));return[300+(N>1?(p.i/(N-1)-.5)*2*hw:0),y]};
+  let s='';
+  (function e(n){[n.l,n.r].forEach(c=>{if(c){const a=P(n.k),b=P(c.k),dr=b[0]>a[0]?1:-1,x0=a[0]+dr*R*.75,y0=a[1]+R*.7,x1=b[0],y1=b[1]-R-8,mx=(x0+x1)/2,len=Math.hypot(x1-x0,y1-y0),my=(y0+y1)/2+len*.18;
+      s+=`<path class="edge" d="M${x0.toFixed(1)} ${y0.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`;
+      const m=Math.max(3,Math.round(len/17));
+      for(let i=1;i<m;i++){const t=i/m,x=(1-t)**2*x0+2*t*(1-t)*mx+t*t*x1,y=(1-t)**2*y0+2*t*(1-t)*my+t*t*y1;
+        s+=`<ellipse class="bulb" cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" rx="2.4" ry="3.6" fill="#ffe27a" style="animation-delay:${(i*.3).toFixed(2)}s"/>`}
+      e(c)}})})(root);
+  order.forEach(k=>{const[x,y]=P(k),t=y-R;
+    s+=`<g class="node" data-k="${k}"><circle class="b" cx="${x}" cy="${y}" r="${R}"/><circle class="in" cx="${x}" cy="${y}" r="19"/><rect class="cap" x="${x-7}" y="${t-4}" width="14" height="9" rx="2"/><circle class="hk" cx="${x}" cy="${t-8}" r="4"/><text x="${x}" y="${y+1}">${k}</text></g>`});
+  const C=['#d8372e','#2f9a46','#e3b341','#2f6fb5'],n=gifts.length,sp=Math.min(84,440/n);
+  gifts.forEach((g,i)=>{const w=i%2?66:72,h=i%2?58:66,x=300-(n-1)*sp/2+i*sp-w/2,y=602-h,c=C[i%4],cx=x+w/2,tl=i%2?4:-3;
+    s+=`<g class="gift" data-i="${i}"><g transform="rotate(${tl} ${cx} 602)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h*.2}" fill="#000" opacity=".12"/><rect x="${cx-6}" y="${y}" width="12" height="${h}" fill="#f0c24a"/><path d="M${cx} ${y}C${cx-8} ${y-26} ${cx-32} ${y-18} ${cx-21} ${y-4}Q${cx-10} ${y+1} ${cx} ${y}Z" fill="#f0c24a" stroke="#b8862a" stroke-width="1.5"/><path d="M${cx} ${y}C${cx+8} ${y-26} ${cx+32} ${y-18} ${cx+21} ${y-4}Q${cx+10} ${y+1} ${cx} ${y}Z" fill="#f0c24a" stroke="#b8862a" stroke-width="1.5"/><circle cx="${cx}" cy="${y}" r="4.5" fill="#e0a82e" stroke="#b8862a" stroke-width="1.2"/><g transform="translate(${cx+15} ${y+h*.4}) rotate(-24)"><line x1="0" y1="-8" x2="0" y2="0" stroke="#b8862a"/><rect x="-10" y="0" width="20" height="24" rx="2.5" fill="#fff4dc" stroke="#b99a5a"/><circle cx="0" cy="4" r="1.6" fill="#b99a5a"/><text x="0" y="16" fill="#2b1200" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Georgia">${g[0]}</text></g></g></g>`});
+  $('fg').innerHTML=s;
+  if(popGift>=0){document.querySelectorAll('.gift')[popGift].classList.add('new');popGift=-1}
+}
+/* ---------- Message card, animation helpers ---------- */
+const show=(t,m)=>{$('pt').textContent=t;$('pm').textContent=m;$('paper').classList.add('show')};
+$('pc').onclick=()=>$('paper').classList.remove('show');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),el=k=>document.querySelector(`.node[data-k="${k}"]`);
+// Santa and snowman cheer (ok) or shake their heads (!ok)
+function react(ok){
+  const cs=document.querySelectorAll('.char'),cls=ok?'cheer':'sad';
+  cs.forEach(c=>c.classList.remove('cheer','sad'));
+  void document.body.offsetWidth;
+  cs.forEach(c=>c.classList.add(cls));
+  setTimeout(()=>cs.forEach(c=>c.classList.remove(cls)),1600);
+}
+const clear=()=>{$('visit').textContent='';$('star').classList.remove('lit');document.querySelectorAll('.node,.gift').forEach(n=>n.classList.remove('on','found'));$('out').textContent=''};
+
+/* ---------- Traversals: light each node in order and show its message ---------- */
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{
+  if(busy)return;busy=true;clear();
+  const t=b.dataset.t,seq={pre,in:ino,post}[t](root),nm={pre:'Preorder (Root, Left, Right)',in:'Inorder (Left, Root, Right)',post:'Postorder (Left, Right, Root)'}[t],sh=[];
+  for(const k of seq){el(k).classList.add('on');sh.push(k);$('out').textContent=nm+':  '+sh.join(' → ');
+    const v=$('visit'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=k;sp.textContent=get(k).m;v.textContent='';v.append(b,sp);
+    await sleep(1300)}
+  $('star').classList.add('lit');react(true);busy=false});
+
+/* ---------- Search: walk down the BST, then look through the gifts ---------- */
+$('find').onclick=async()=>{
+  if(busy||$('sn').value==='')return;const k=+$('sn').value;busy=true;clear();let n=root,log=[];
+  while(n){el(n.k).classList.add('on');
+    if(k==n.k){el(k).classList.add('found');log.push(k+' found!');await finish(k,log,n.m);return}
+    log.push(k+(k<n.k?' < '+n.k+', go left':' > '+n.k+', go right'));$('out').textContent=log.join('  ⇢  ');await sleep(800);n=k<n.k?n.l:n.r}
+  await finish(k,log,null)};
+async function finish(k,log,om){
+  const gm=[];
+  gifts.forEach((g,i)=>{if(g[0]==k){gm.push(g[1]);document.querySelectorAll('.gift')[i].classList.add('found')}});
+  const parts=[];if(om!=null)parts.push('Ornament: '+om);gm.forEach(m=>parts.push('Gift: '+m));
+  const path=log.join('  ⇢  ');
+  if(!parts.length){$('out').textContent=path+'  ⇢  not on the tree or under it';react(false);busy=false;return}
+  $('out').textContent=path+(om==null?'  ⇢  no ornament, but a gift has it!':'');
+  $('star').classList.add('lit');react(true);await sleep(1500);
+  show('Found #'+k,parts.join('\n'));busy=false;
+}
+
+/* ---------- Adding ornaments and gifts ---------- */
+function val(){const k=+$('n').value,m=$('m').value.trim();if($('n').value!==''&&!Number.isInteger(k)){$('out').textContent='Use a whole number.';return null}if($('n').value===''||!m){$('out').textContent='Enter a number and a message first.';return null}return[k,m]}
+$('add').onclick=()=>{const v=val();if(!v)return;if(get(v[0]))return $('out').textContent='That number is already on the tree.';
+  if(gifts.some(g=>g[0]==v[0]))return $('out').textContent='That number is already on a gift.';
+  if(ino(root).length>=15)return $('out').textContent='The tree is full (15 ornaments).';
+  root=ins(root,...v);$('n').value=$('m').value='';render();clear()};
+$('addg').onclick=()=>{const v=val();if(!v)return;if(gifts.some(g=>g[0]==v[0]))return $('out').textContent='That number is already on a gift.';
+  if(get(v[0]))return $('out').textContent='That number is already an ornament.';
+  if(gifts.length>=8)return $('out').textContent='No more room under the tree.';
+  gifts.push(v);popGift=gifts.length-1;$('n').value=$('m').value='';render();clear()};
+
+paintTree();render();
+
+/* ---------- Falling snow (canvas) ---------- */
+const c=$('snow'),x=c.getContext('2d');let f=[];
+function rs(){c.width=innerWidth;c.height=innerHeight;f=Array.from({length:Math.min(130,innerWidth/7)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*2.6,v:.4+Math.random()*1.3,o:Math.random()*6}))}
+addEventListener('resize',rs);rs();
+(function a(){x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';f.forEach(p=>{p.y+=p.v;p.o+=.02;p.x+=Math.sin(p.o)*.5;if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(a)})();
+</script>
+</body>
+</html>
