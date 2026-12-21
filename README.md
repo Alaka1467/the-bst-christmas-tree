@@ -49,7 +49,7 @@ Follow these steps to run the project locally.
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/the-bst-christmas-tree.git
+git clone https://github.com/Alaka1467/the-bst-christmas-tree.git
 ```
 
 **2. Open the project folder.**
